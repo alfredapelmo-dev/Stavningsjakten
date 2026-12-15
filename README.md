@@ -32,3 +32,12 @@ Under **Mina resultat** kan alla svar laddas ner som CSV (Excel), som en kort te
 ## Lägga till ett språk
 
 Lägg till språket i `LANGS` och ordlistor i `WORDS` i början av skriptet i `index.html`. Typiska stavningsfällor för felstavade alternativ läggs i `PAIRS`.
+
+## Som app på hemskärmen
+
+Spelet finns på https://alfredapelmo-dev.github.io/Stavningsjakten/ och kan installeras som app med ugglan som ikon:
+
+- **iPhone/iPad (Safari):** Dela → Lägg till på hemskärmen
+- **Android (Chrome):** ⋮ → Installera app / Lägg till på startskärmen
+
+Det öppnas då i helskärm och fungerar även utan internet. Höj `VERSION` i `sw.js` när filerna ändras så att appen hämtar den nya versionen.

@@ -2,9 +2,17 @@
 <html lang="sv">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Stavningsjakten</title>
 <meta name="claude:search" content="Ett rättstavningsspel för barn i mellanstadiet där man övar på att stava svenska och engelska ord. Fem spellägen: hör och skriv, blixtminne, luckord, bokstavsmix och hitta rätt stavning, med poäng, nivåer, märken och export av resultat. Färgglad blå spelvärld med en uggla som maskot, likt ett glosförhör eller stavningsträning.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#3550ff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Stavning">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
@@ -27,7 +35,7 @@ button.pri:active{transform:translateY(3px);box-shadow:0 1px 0 #c99a00}
 button.pink{background:var(--pink);color:#fff;box-shadow:0 4px 0 #c23464}
 button.ghost{background:transparent;border:2px solid var(--line)}
 input,select,textarea{font-size:17px;border:2px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--card);min-height:44px}
-.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px max(16px,4vw);color:#fff}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:max(10px,env(safe-area-inset-top,0px)) max(16px,4vw,env(safe-area-inset-right,0px)) 10px max(16px,4vw,env(safe-area-inset-left,0px));color:#fff}
 .logo{display:flex;align-items:center;gap:8px;font:800 24px/1 "Baloo 2",sans-serif;margin-right:auto;background:none;color:#fff;padding:0}
 .logo span{color:var(--sun)}
 nav{display:flex;gap:6px;flex-wrap:wrap}
@@ -36,7 +44,7 @@ nav button[aria-current=true]{background:#fff;color:#18263f;color:var(--sky)}
 :root[data-theme=dark] nav button[aria-current=true]{color:#121a4a}
 .chip-me{display:flex;align-items:center;gap:8px;background:rgba(0,0,0,.18);border-radius:99px;padding:4px 14px 4px 4px;font-weight:800}
 .chip-me i{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--sun);color:#181c3d;font-style:normal}
-main{max-width:1240px;margin:0 auto;padding:0 max(16px,4vw) 40px}
+main{max-width:1240px;margin:0 auto;padding:0 max(16px,4vw,env(safe-area-inset-right,0px)) max(40px,env(safe-area-inset-bottom,0px)) max(16px,4vw,env(safe-area-inset-left,0px))}
 .screen{display:none}.screen.on{display:block}
 .card{background:var(--card);border-radius:24px;padding:clamp(16px,3vw,28px);box-shadow:0 10px 0 rgba(0,0,0,.12)}
 /* hem */
@@ -818,6 +826,8 @@ function start(data){D=load();
  if(data&&data.round&&data.round.items){round=data.round;go('game');renderItem()}}
 window.claude?.hot?.snapshot?.(()=>({round:round?JSON.parse(JSON.stringify(round)):null}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+/* Offlinestöd när spelet ligger på en webbplats (t.ex. GitHub Pages) */
+try{if('serviceWorker' in navigator&&location.protocol==='https:'&&window.top===window.self)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 }
 </script>
 </body>
