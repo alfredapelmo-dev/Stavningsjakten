@@ -24,6 +24,7 @@
 --sun:#ffcf33;--pink:#ff5d8f;--ok:#14a86e;--bad:#e8394a;--line:light-dark(#d9ddf5,#3a4480)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 html,body{height:100%}
 body{margin:0;background:var(--sky);color:var(--ink);font:17px/1.5 Nunito,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.05;margin:0}
@@ -42,8 +43,27 @@ nav{display:flex;gap:6px;flex-wrap:wrap}
 nav button{background:rgba(255,255,255,.14);color:#fff}
 nav button[aria-current=true]{background:#fff;color:#18263f;color:var(--sky)}
 :root[data-theme=dark] nav button[aria-current=true]{color:#121a4a}
-.chip-me{display:flex;align-items:center;gap:8px;background:rgba(0,0,0,.18);border-radius:99px;padding:4px 14px 4px 4px;font-weight:800}
-.chip-me i{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--sun);color:#181c3d;font-style:normal}
+.chip-me{display:flex;align-items:center;gap:8px;background:rgba(0,0,0,.2);color:#fff;border-radius:99px;padding:4px 14px 4px 4px;font-weight:800}
+.chip-me:hover{background:rgba(0,0,0,.32)}
+.chip-me em{font-style:normal;font-size:14px;opacity:.85;border-left:2px solid #ffffff55;padding-left:8px}
+.chip-me i{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--sun);color:#fff;font:800 18px/1 "Baloo 2";font-style:normal}
+.who{max-width:960px;margin:0 auto;text-align:center;color:#fff;padding-top:8px}
+.who .wowl{width:110px;margin:0 auto}
+.who h1{font-size:clamp(36px,6vw,52px)}
+.who>p{font-weight:700;margin:6px 0 0}
+.players{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:16px;margin:24px 0}
+.pcard{background:var(--card);color:var(--ink);border-radius:22px;padding:18px 12px;display:flex;flex-direction:column;align-items:center;gap:4px;box-shadow:0 6px 0 rgba(0,0,0,.15);min-height:190px;justify-content:center}
+.pcard:hover{transform:translateY(-3px)}
+.pcard b{font:800 22px/1.1 "Baloo 2";overflow-wrap:anywhere}
+.pcard span{font-size:14px;color:var(--mute);font-weight:700}
+.pcard.add{background:transparent;border:3px dashed #ffffffaa;color:#fff;box-shadow:none}
+.pcard.add .av{background:#ffffff33}
+.av,.pcard .av{width:76px;height:76px;border-radius:50%;display:grid;place-items:center;color:#fff;font:800 36px/1 "Baloo 2";border:4px solid #ffffff66;margin-bottom:6px}
+.newp{max-width:480px;margin:0 auto;text-align:left;color:var(--ink)}
+.newp h2{font-size:30px}
+.colors{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0 16px}
+.colors button{width:46px;height:46px;border-radius:50%;padding:0;border:4px solid transparent}
+.colors button[aria-pressed=true]{border-color:var(--ink);transform:scale(1.1)}
 main{max-width:1240px;margin:0 auto;padding:0 max(16px,4vw,env(safe-area-inset-right,0px)) max(40px,env(safe-area-inset-bottom,0px)) max(16px,4vw,env(safe-area-inset-left,0px))}
 .screen{display:none}.screen.on{display:block}
 .card{background:var(--card);border-radius:24px;padding:clamp(16px,3vw,28px);box-shadow:0 10px 0 rgba(0,0,0,.12)}
@@ -191,10 +211,28 @@ details summary{cursor:pointer;font-weight:800;padding:8px 0}
     <button data-go="stats">Mina resultat</button>
     <button data-go="lists">Ordlistor</button>
   </nav>
-  <div class="chip-me"><i id="melvl">1</i><span id="mename">Spelare</span> · <span id="mepts">0 p</span></div>
+  <button class="chip-me" data-act="who" aria-label="Byt spelare"><i id="meav">S</i><span id="mename">Spelare</span> · <span id="mepts">0 p</span><em>Byt</em></button>
 </header>
 
 <main>
+<!-- VEM SPELAR -->
+<section id="who" class="screen">
+  <div class="who">
+    <div class="wowl" id="owlWho"></div>
+    <h1 id="whoTitle">Vem spelar?</h1>
+    <p id="whoText">Tryck på ditt namn. Alla har sina egna poäng, märken och ord.</p>
+    <div class="players" id="players"></div>
+    <form class="card newp" id="newF" hidden>
+      <h2>Ny spelare</h2>
+      <label class="lab" for="newName" style="display:block">Vad heter du?</label>
+      <input id="newName" maxlength="24" autocomplete="off" placeholder="Ditt namn" style="width:100%">
+      <div class="lab">Välj din färg</div>
+      <div class="colors" id="colors"></div>
+      <div class="row"><button class="pri big">Skapa</button><button type="button" data-act="newcancel" id="newCancel">Avbryt</button></div>
+    </form>
+  </div>
+</section>
+
 <!-- HEM -->
 <section id="home" class="screen on">
   <div class="homegrid">
@@ -259,8 +297,7 @@ details summary{cursor:pointer;font-weight:800;padding:8px 0}
       <div class="row">
         <label for="pname" class="note">Spelare</label>
         <input id="pname" maxlength="24" style="font-weight:800;width:200px">
-        <select id="psel" aria-label="Byt spelare"></select>
-        <button data-act="newplayer">Ny spelare</button>
+        <button data-act="who">Byt spelare</button>
       </div>
       <button class="ghost" data-act="delplayer">Ta bort spelare</button>
     </div>
@@ -313,6 +350,7 @@ details summary{cursor:pointer;font-weight:800;padding:8px 0}
 <div class="modal" id="modal"><div class="card" id="modalBox"></div></div>
 <div class="toast" id="toast" role="status"></div>
 
+<script src="words.js"></script>
 <script>
 {
 /* ================= ORDDATA =================
@@ -322,124 +360,7 @@ const LANGS={
   sv:{name:'Svenska',tts:'sv',bcp:'sv'},
   en:{name:'Engelska',tts:'en',bcp:'en'}
 };
-const WORDS={
-sv:{
-latt:`sommar|På ___en badar vi i sjön.
-glass|Jag vill ha en ___ med jordgubbssmak.
-simma|Vi ska ___ till bryggan.
-hoppa|Grodan kan ___ jättehögt.
-vatten|Drick mycket ___ när det är varmt.
-fönster|Öppna ___ så att det kommer in luft.
-cykel|Jag åker till skolan på min ___.
-kväll|På ___en läser jag en bok.
-tjugo|Klassen har ___ elever.
-sju|Jag vaknar klockan ___.
-stjärna|Jag ser en ___ på himlen.
-hjärta|Hon ritade ett rött ___.
-ljus|Tänd ett ___ på bordet.
-djur|Lejonet är ett vilt ___.
-kjol|Hon har en blå ___.
-sjö|Vi fiskar i ___n.
-regn|Det kom mycket ___ i går.
-äpple|Jag åt ett grönt ___.
-penna|Kan jag låna en ___?
-kyrka|Klockorna ringer i ___n.`,
-mellan:`gärna|Jag hjälper ___ till.
-skjorta|Pappa strök sin vita ___.
-choklad|Varm ___ är gott på vintern.
-genast|Kom hit ___!
-gjorde|Vem ___ det här?
-känsla|Det var en skön ___.
-måndag|Skolan börjar på ___.
-onsdag|På ___ har vi idrott.
-kanske|___ regnar det i morgon.
-alltid|Hon är ___ glad.
-äntligen|___ är det sommarlov!
-konstig|Det var en ___ dröm.
-lycklig|Hunden såg ___ ut.
-tillsammans|Vi spelar fotboll ___.
-vänster|Sväng till ___ vid affären.
-höger|Jag skriver med ___ hand.
-journalist|En ___ skriver i tidningen.
-garage|Bilen står i ___t.
-station|Tåget stannar vid ___en.
-dessutom|Det var kallt och ___ blåsigt.`,
-svar:`restaurang|Vi åt middag på en ___.
-intressant|Boken var väldigt ___.
-pjäs|Klassen spelade en ___ på teatern.
-generation|Mormor tillhör en äldre ___.
-information|Läs ___en på skylten.
-miljö|Vi måste vara rädda om ___n.
-människa|Varje ___ är unik.
-schema|Titta på ___t så ser du när lektionen börjar.
-egentligen|Vad vill du ___ göra?
-ingenjör|En ___ kan bygga broar.
-religion|Vi läser om ___ på SO-lektionen.
-sjuksköterska|___n gav mig ett plåster.
-experiment|Vi gjorde ett ___ på NO-lektionen.
-ansvar|Det är ditt ___ att mata katten.
-konsekvens|Varje val får en ___.
-apelsin|Jag pressade juice av en ___.
-champinjon|Det låg en ___ på pizzan.
-toalett|Var ligger ___en?
-nervös|Jag var ___ inför provet.
-annorlunda|Det var ett ___ sätt att lösa uppgiften.`},
-en:{
-latt:`friend|My best ___ lives next door.
-school|We walk to ___ every day.
-water|Can I have a glass of ___?
-house|They live in a big ___.
-happy|The dog looks ___.
-yellow|The sun is ___.
-Monday|The week starts on ___.
-apple|An ___ a day keeps the doctor away.
-mother|My ___ is a teacher.
-little|I have a ___ brother.
-night|The stars come out at ___.
-write|Please ___ your name here.
-know|I ___ the answer!
-father|My ___ likes football.
-sister|My ___ is twelve years old.
-green|Grass is ___.
-book|I am reading a good ___.
-where|___ is my pencil?`,
-mellan:`because|I stayed inside ___ it was raining.
-beautiful|What a ___ day!
-Wednesday|We have P.E. on ___.
-people|There were many ___ at the party.
-answer|Do you know the ___?
-different|My shoes are ___ colours.
-enough|I have had ___ cake.
-tomorrow|See you ___!
-favourite/favorite|Pizza is my ___ food.
-February|___ is the shortest month.
-always|She ___ brushes her teeth.
-laugh|That joke made me ___.
-whole|I ate the ___ pizza.
-listen|Please ___ to the teacher.
-piece|Can I have a ___ of cake?
-quiet|Please be ___ in the library.
-eight|Spiders have ___ legs.
-busy|I am very ___ today.`,
-svar:`necessary|Is it ___ to bring a coat?
-separate|Keep the colours ___.
-believe|I ___ you!
-restaurant|We ate at a fancy ___.
-knowledge|Books give us ___.
-environment|We must protect the ___.
-government|The ___ makes the laws.
-embarrassed|I felt ___ when I fell.
-definitely|I will ___ come to your party.
-character|Who is your favourite ___ in the book?
-neighbour/neighbor|Our ___ has a cat.
-rhythm|Clap to the ___ of the song.
-beginning|Read it from the ___.
-address|What is your email ___?
-island|Gotland is an ___.
-thought|I ___ it was Friday.
-through|We walked ___ the forest.
-weird|That was a ___ dream.`}
-};
+const WORDS=window.STAV_WORDS||{sv:{},en:{}};
 /* Typiska stavningsfällor – används för att skapa felstavade alternativ */
 const PAIRS={
 sv:[['stj','sj'],['skj','sj'],['sj','sk'],['sj','stj'],['sk','sj'],['tj','k'],['kj','tj'],['k','tj'],['hj','j'],['dj','j'],['gj','j'],['lj','j'],['ä','e'],['e','ä'],['å','o'],['o','å'],['gn','ngn'],['ng','gn'],['ck','k'],['x','ks'],['ch','sj'],['g','j'],['ion','ijon'],['nk','ngk'],['ö','ä']],
@@ -471,13 +392,15 @@ const RETRY=['Nästan! Försök en gång till.','Ojdå, kolla noga och testa ige
 /* ================= LAGRING ================= */
 const KEY='stavningsjakten_v1';
 let D;
-function blankPlayer(name){return{name,points:0,rounds:[],log:[],badges:[],words:{},days:[],modes:[],custom:{sv:'',en:''}}}
+function blankPlayer(name,color){return{name,color:color||COLORS[0],set:{lang:'sv',level:'latt',mode:'hor',count:10,sound:true},points:0,rounds:[],log:[],badges:[],words:{},days:[],modes:[],custom:{sv:'',en:''}}}
 function load(){let d=null;try{d=JSON.parse(localStorage.getItem(KEY))}catch(e){}
  if(!d||!d.players){d={players:{},cur:null,set:{lang:'sv',level:'latt',mode:'hor',count:10,sound:true}}}
  d.set=Object.assign({lang:'sv',level:'latt',mode:'hor',count:10,sound:true},d.set||{});
  return d}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}}
 const P=()=>D.players[D.cur];
+const COLORS=['#ff5d8f','#14a86e','#f08a00','#8a4dff','#00a3c4','#e8394a','#3550ff','#c99a00'];
+function S(){const p=P();if(!p)return D.set;if(!p.set)p.set=Object.assign({},D.set);if(!p.color)p.color=COLORS[Object.keys(D.players).indexOf(D.cur)%COLORS.length];return p.set}
 
 /* ================= HJÄLP ================= */
 const $=s=>document.querySelector(s);
@@ -514,12 +437,12 @@ function star(on){return `<svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.6 7.1.6-
 let ctts=null,dlNs=null,actx=null;
 try{window.claude?.use?.('tts')?.then(t=>{ctts=t}).catch(()=>{})}catch(e){}
 try{window.claude?.use?.('downloads')?.then(t=>{dlNs=t}).catch(()=>{})}catch(e){}
-function beep(good){if(!D.set.sound)return;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();
+function beep(good){if(!S().sound)return;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();
  const notes=good?[660,880,1175]:[300,220];notes.forEach((f,i)=>{const o=actx.createOscillator(),g=actx.createGain();o.type=good?'triangle':'sawtooth';o.frequency.value=f;
  const t=actx.currentTime+i*.09;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(good?.18:.08,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.18);o.connect(g).connect(actx.destination);o.start(t);o.stop(t+.2)})}catch(e){}}
 function webVoice(lang){try{return speechSynthesis.getVoices().find(v=>v.lang.toLowerCase().replace('_','-').startsWith(lang))}catch(e){return null}}
 function canSpeak(lang){return !!ctts||!!webVoice(lang)}
-function say(text,slow){const L=LANGS[(round&&round.lang)||D.set.lang];
+function say(text,slow){const L=LANGS[(round&&round.lang)||S().lang];
  if(ctts){ctts.speak(text,{language:L.tts,rate:slow?0.7:1}).catch(()=>webSay(text,L,slow));return}
  webSay(text,L,slow)}
 function webSay(text,L,slow){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=L.bcp;const v=webVoice(L.tts);if(v)u.voice=v;u.rate=slow?.55:.9;speechSynthesis.speak(u)}catch(e){}}
@@ -530,17 +453,17 @@ function confetti(){const cols=['#ffcf33','#ff5d8f','#3550ff','#14a86e','#fff'];
  document.body.append(c);setTimeout(()=>c.remove(),1700)}}
 
 /* ================= NAVIGERING ================= */
-function go(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));
+function go(id){if(!P()&&id!=='who')id='who';document.querySelector('nav').hidden=id==='who';document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));
  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',String(b.dataset.go===id||(id==='game'||id==='result')&&b.dataset.go==='home')));
- if(id==='home')renderHome();if(id==='stats')renderStats();if(id==='lists')renderLists();window.scrollTo(0,0)}
+ renderMe();if(id==='who')renderWho();if(id==='home')renderHome();if(id==='stats')renderStats();if(id==='lists')renderLists();window.scrollTo(0,0)}
 
-function renderMe(){const p=P();if(!p)return;const r=rankOf(p.points);$('#mename').textContent=p.name;$('#mepts').textContent=p.points+' p';$('#melvl').textContent=r+1}
+function renderMe(){const p=P();$('.chip-me').hidden=!p;if(!p)return;S();$('#mename').textContent=p.name;$('#mepts').textContent=p.points+' p';const a=$('#meav');a.textContent=(p.name[0]||'?').toUpperCase();a.style.background=p.color}
 
 /* ================= HEM ================= */
 function practiceList(lang){const p=P();return Object.entries(p.words).filter(([k,v])=>k.startsWith(lang+':')&&v.w>0&&(v.last===false||v.r<v.w+2))
  .map(([k,v])=>({w:k.slice(lang.length+1),alts:v.alts||[k.slice(lang.length+1)],s:v.s||''}))}
 function listFor(lang,level){if(level==='egna')return parseList(P().custom[lang]);if(level==='ova')return practiceList(lang);return parseList(WORDS[lang]?.[level])}
-function renderHome(){const p=P(),s=D.set;renderMe();
+function renderHome(){const p=P(),s=S();renderMe();
  $('#hello').textContent=`Hej ${p.name}!`;
  const r=rankOf(p.points),cur=RANKS[r],nx=RANKS[r+1];
  $('#lvltitle').innerHTML=`Nivå ${r+1} · <b>${esc(cur[1])}</b>`;
@@ -560,8 +483,11 @@ function renderHome(){const p=P(),s=D.set;renderMe();
 
 /* ================= SPELET ================= */
 let round=null;
-function startRound(retry){const s=D.set;let items;
- if(retry)items=retry;else{const list=listFor(s.lang,s.level);if(!list.length)return;items=shuffle(list).slice(0,s.count)}
+function startRound(retry){const s=S();let items;
+ if(retry)items=retry;else{const list=listFor(s.lang,s.level);if(!list.length)return;
+  /* nya och svåra ord först, så att man går igenom hela listan innan något upprepas */
+  const W=P().words,sc=it=>{const v=W[s.lang+':'+it.w];return v?v.r-v.w:-1};
+  items=shuffle(list).sort((a,b)=>sc(a)-sc(b)).slice(0,s.count)}
  round={lang:s.lang,level:s.level,mode:s.mode,items,i:0,score:0,streak:0,best:0,results:[],t:Date.now()};
  go('game');renderItem()}
 function mult(){return (LEVELS.find(l=>l.id===round.level)||{mult:1}).mult}
@@ -618,7 +544,8 @@ function wrongs(it,lang,n){const w=it.w,lw=w.toLowerCase(),cap=w[0]!==w[0].toLow
  for(let i=0;i<lw.length;i++){const c=lw[i];if(!CONS.includes(c))continue;
   if(lw[i+1]===c)B.add(lw.slice(0,i)+lw.slice(i+1));else if(lw[i-1]!==c&&i>0)B.add(lw.slice(0,i+1)+c+lw.slice(i+1))}
  for(let i=1;i<lw.length-1;i++)if(lw[i]!==lw[i+1])B.add(lw.slice(0,i)+lw[i+1]+lw[i]+lw.slice(i+2));
- const bad=new Set(it.alts.map(a=>a.toLowerCase()));const ok=x=>x&&x.length>1&&!bad.has(x);
+ /* felstavningar får inte råka vara andra riktiga ord i listorna */
+ const bad=new Set(it.alts.map(a=>a.toLowerCase()));Object.values(WORDS[lang]||{}).forEach(t=>parseList(t).forEach(x=>x.alts.forEach(a=>bad.add(a.toLowerCase()))));const ok=x=>x&&x.length>1&&!bad.has(x);
  let pick=shuffle([...A].filter(ok)).slice(0,1);
  for(const x of shuffle([...A,...B].filter(ok))){if(pick.length>=n)break;if(!pick.includes(x))pick.push(x)}
  return pick.map(x=>cap?x[0].toUpperCase()+x.slice(1):x)}
@@ -708,7 +635,7 @@ function badgeHTML(b,on){return `<div class="badge ${on?'':'off'}"><div class="m
 function lvlName(id){return (LEVELS.find(l=>l.id===id)||{}).name||id}
 function modeName(id){return (MODES.find(m=>m.id===id)||{}).name||id}
 function renderStats(){const p=P();renderMe();
- $('#pname').value=p.name;$('#psel').innerHTML=Object.entries(D.players).map(([id,x])=>`<option value="${id}" ${id===D.cur?'selected':''}>${esc(x.name)}</option>`).join('');
+ $('#pname').value=p.name;
  const ans=p.log.length,ok=p.log.filter(x=>x.ok).length,r=rankOf(p.points);
  $('#kpis').innerHTML=[[p.points,'poäng totalt'],[`${r+1}`,RANKS[r][1]],[ans?Math.round(ok/ans*100)+' %':'–','rätt stavade'],[ok,'rätta ord'],[p.rounds.length,'rundor spelade'],[dayStreak(p),'dagar i rad']]
   .map(([v,l])=>`<div class="kpi"><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('');
@@ -750,18 +677,28 @@ function countCustom(){$('#customCount').textContent=parseList($('#customTa').va
 /* ================= SPELARE / MODAL ================= */
 function modal(html){$('#modalBox').innerHTML=html;$('#modal').classList.add('on');setTimeout(()=>$('#modalBox input,#modalBox button')?.focus(),50)}
 function closeModal(){$('#modal').classList.remove('on')}
-function askName(first){modal(`<h2 style="font-size:30px">${first?'Välkommen till Stavningsjakten!':'Ny spelare'}</h2><p>Vad heter du?</p><form id="nameF" class="ans"><input id="nameI" maxlength="24" autocomplete="off" placeholder="Ditt namn"><button class="pri big">Kör!</button></form>`)}
-function addPlayer(name){const id='p'+Date.now().toString(36);D.players[id]=blankPlayer(name||'Spelare');D.cur=id;save()}
+function addPlayer(name,color){const id='p'+Date.now().toString(36);D.players[id]=blankPlayer(name||'Spelare',color);D.cur=id;save()}
+let newColor=COLORS[0];
+function renderWho(){const ids=Object.keys(D.players);ids.forEach(id=>{if(!D.players[id].color)D.players[id].color=COLORS[ids.indexOf(id)%COLORS.length]});
+ const none=!ids.length;$('#whoTitle').textContent=none?'Välkommen till Stavningsjakten!':'Vem spelar?';
+ $('#whoText').textContent=none?'Skapa din spelare för att börja. Fler kan spela på samma enhet – alla får egna poäng.':'Tryck på ditt namn. Alla har sina egna poäng, märken och ord.';
+ $('#players').innerHTML=ids.map(id=>{const p=D.players[id],r=rankOf(p.points);
+  return `<button class="pcard" data-act="choose" data-id="${esc(id)}"><span class="av" style="background:${esc(p.color)}">${esc((p.name[0]||'?').toUpperCase())}</span><b>${esc(p.name)}</b><span>${p.points} p · ${esc(RANKS[r][1])}</span></button>`}).join('')
+  +`<button class="pcard add" data-act="newplayer"><span class="av">+</span><b>Ny spelare</b></button>`;
+ $('#players').hidden=none;showNew(none)}
+function showNew(on){const f=$('#newF');f.hidden=!on;$('#players').hidden=on&&!Object.keys(D.players).length;$('#newCancel').hidden=!Object.keys(D.players).length;
+ if(on){const used=Object.values(D.players).map(p=>p.color);newColor=COLORS.find(c=>!used.includes(c))||COLORS[0];renderColors();$('#newName').value='';setTimeout(()=>$('#newName').focus(),50);f.scrollIntoView({block:'nearest'})}}
+function renderColors(){$('#colors').innerHTML=COLORS.map(c=>`<button type="button" data-act="color" data-c="${c}" style="background:${c}" aria-label="Färg" aria-pressed="${c===newColor}"></button>`).join('')}
 
 /* ================= HÄNDELSER ================= */
 document.addEventListener('click',e=>{const b=e.target.closest('button,[data-go]');if(!b)return;
  if(b.dataset.go){if(round&&b.dataset.go!=='game'){if(!confirmQuit(b.dataset.go))return}go(b.dataset.go);return}
- if(b.dataset.set){const k=b.dataset.set;D.set[k]=k==='count'?+b.dataset.v:b.dataset.v;save();renderHome();return}
+ if(b.dataset.set){const k=b.dataset.set;S()[k]=k==='count'?+b.dataset.v:b.dataset.v;save();renderHome();return}
  if(b.dataset.llang){P().custom[listLang]=$('#customTa').value;save();listLang=b.dataset.llang;renderLists();return}
  const a=b.dataset.act,r=round,it=r&&r.items[r.i];
  switch(a){
   case 'start':startRound();break;
-  case 'sound':D.set.sound=!D.set.sound;save();renderHome();break;
+  case 'sound':S().sound=!S().sound;save();renderHome();break;
   case 'speak':say(it.w);focusAns();break;
   case 'slow':say(it.w,true);focusAns();break;
   case 'sent':say(fullSent(it));focusAns();break;
@@ -776,17 +713,21 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,[data-go]
   case 'next':next();break;
   case 'quit':confirmQuit('home');break;
   case 'again':startRound();break;
-  case 'retrymiss':if(lastRound?.missed?.length){D.set.mode=lastRound.mode;startRound(shuffle(lastRound.missed))}break;
+  case 'retrymiss':if(lastRound?.missed?.length){S().mode=lastRound.mode;startRound(shuffle(lastRound.missed))}break;
   case 'exp-csv':saveFile(fileBase()+'.csv',csvText(),'text/csv;charset=utf-8');break;
   case 'copy-csv':copy(csvText());break;
   case 'exp-rep':saveFile(fileBase()+'-rapport.txt',reportText(),'text/plain;charset=utf-8');break;
   case 'copy-rep':copy(reportText());break;
   case 'exp-json':saveFile(fileBase()+'-kopia.json',JSON.stringify({app:'stavningsjakten',v:1,player:P()},null,1),'application/json');break;
   case 'savelist':P().custom[listLang]=$('#customTa').value;save();toast('Listan är sparad!');break;
-  case 'newplayer':askName(false);break;
-  case 'delplayer':if(Object.keys(D.players).length<2){toast('Det måste finnas minst en spelare');break}
+  case 'newplayer':showNew(true);break;
+  case 'newcancel':showNew(false);break;
+  case 'color':newColor=b.dataset.c;renderColors();break;
+  case 'choose':D.cur=b.dataset.id;save();go('home');break;
+  case 'who':if(round){confirmQuit('who')}else go('who');break;
+  case 'delplayer':
    modal(`<h2>Ta bort ${esc(P().name)}?</h2><p>Alla poäng och resultat för spelaren försvinner. Ladda gärna ner en säkerhetskopia först.</p><div class="row"><button class="pink" data-act="delyes">Ta bort</button><button data-act="close">Avbryt</button></div>`);break;
-  case 'delyes':delete D.players[D.cur];D.cur=Object.keys(D.players)[0];save();closeModal();renderStats();break;
+  case 'delyes':delete D.players[D.cur];D.cur=null;save();closeModal();go('who');break;
   case 'quityes':clearTimeout(round?.th);round=null;closeModal();go(b.dataset.to||'home');break;
   case 'close':closeModal();break;
  }});
@@ -797,8 +738,7 @@ function checkGaps(){const r=round,it=r.items[r.i];const g=[...document.querySel
 document.addEventListener('submit',e=>{e.preventDefault();const f=e.target;
  if(f.id==='af')submit($('#ans').value);
  else if(f.id==='cf')copyDone($('#cpy').value);
- else if(f.id==='nameF'){const n=$('#nameI').value.trim()||'Spelare';
-  if($('#modal').dataset.first){P().name=n;save();delete $('#modal').dataset.first}else addPlayer(n);closeModal();go('home')}});
+ else if(f.id==='newF'){const n=$('#newName').value.trim();if(!n){toast('Skriv ditt namn');$('#newName').focus();return}addPlayer(n,newColor);go('home')}});
 document.addEventListener('input',e=>{const t=e.target;
  if(t.classList.contains('gap')&&t.value){t.value=t.value.slice(-1);const all=[...document.querySelectorAll('.gap:not(:disabled)')];const nx=all[all.indexOf(t)+1];if(nx)nx.focus()}
  if(t.id==='customTa')countCustom()});
@@ -811,19 +751,17 @@ document.addEventListener('keydown',e=>{const t=e.target;
   if(e.key==='Backspace'){r.pick.pop();renderMix();e.preventDefault();return}
   if(e.key.length===1){const i=r.pool.findIndex((c,ix)=>c.toLowerCase()===e.key.toLowerCase()&&!r.pick.includes(ix));if(i>=0){mixPick(i);e.preventDefault()}}}
  if(r.mode==='valj'&&r.phase==='answer'&&/^[1-3]$/.test(e.key)){submit(r.opts[+e.key-1])}});
-$('#psel').addEventListener('change',e=>{D.cur=e.target.value;save();renderStats()});
 $('#pname').addEventListener('change',e=>{P().name=e.target.value.trim()||'Spelare';save();renderStats()});
-$('#modal').addEventListener('click',e=>{if(e.target.id==='modal'&&D.cur)closeModal()});
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});
 $('#impfile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const j=JSON.parse(await f.text());const pl=j.player;
  if(!pl||typeof pl.name!=='string'||!Array.isArray(pl.log))throw 0;const id='p'+Date.now().toString(36);
  D.players[id]=Object.assign(blankPlayer(pl.name),pl);D.cur=id;save();renderStats();toast('Inläst: '+pl.name)}catch(err){toast('Filen kunde inte läsas')}e.target.value=''});
 
 /* ================= START ================= */
 function start(data){D=load();
- $('#owlHome').innerHTML=owl();$('#owlGame').innerHTML=owl();
- if(!D.cur||!D.players[D.cur]){const ids=Object.keys(D.players);if(ids.length)D.cur=ids[0];}
- if(!D.cur){addPlayer('Spelare');go('home');askName(true);$('#modal').dataset.first='1'}else go('home');
- if(data&&data.round&&data.round.items){round=data.round;go('game');renderItem()}}
+ $('#owlHome').innerHTML=owl();$('#owlGame').innerHTML=owl();$('#owlWho').innerHTML=owl();
+ if(data&&data.round&&data.round.items&&P()){round=data.round;go('game');renderItem();return}
+ go('who')}
 window.claude?.hot?.snapshot?.(()=>({round:round?JSON.parse(JSON.stringify(round)):null}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 /* Offlinestöd när spelet ligger på en webbplats (t.ex. GitHub Pages) */

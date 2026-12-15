@@ -1,10 +1,14 @@
 # Stavningsjakten
 
-Ett rättstavningsspel för barn i mellanstadiet (10–13 år). Svenska och engelska ord, poäng, nivåer, märken och export av resultat. Allt ligger i en enda fil, `index.html`, och fungerar utan installation och utan internet.
+Ett rättstavningsspel för barn i mellanstadiet (10–13 år). 600 svenska och engelska ord (100 per nivå), poäng, nivåer, märken och export av resultat. Flera barn kan spela på samma enhet med var sin spelare. Spelet är `index.html` och orden ligger i `words.js`; det fungerar utan installation och utan internet.
 
 ## Spela
 
 Öppna `index.html` i en webbläsare (Edge eller Chrome rekommenderas för uppläsning).
+
+## Flera spelare
+
+Vid start väljer man vem som spelar, eller skapar en ny spelare med namn och färg. Knappen med namnet uppe till höger byter spelare. Varje spelare har egna poäng, märken, inställningar, egna ordlistor och resultat.
 
 ## Spellägen
 
@@ -31,7 +35,7 @@ Under **Mina resultat** kan alla svar laddas ner som CSV (Excel), som en kort te
 
 ## Lägga till ett språk
 
-Lägg till språket i `LANGS` och ordlistor i `WORDS` i början av skriptet i `index.html`. Typiska stavningsfällor för felstavade alternativ läggs i `PAIRS`.
+Lägg till ordlistor under en ny språkkod i `words.js` och samma kod i `LANGS` i början av skriptet i `index.html`. Typiska stavningsfällor för felstavade alternativ läggs i `PAIRS`.
 
 ## Som app på hemskärmen
 
